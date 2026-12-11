@@ -1,0 +1,24 @@
+{
+  "category": "electronics",
+  "sub_category": "smartphones",
+  "currency": "INR",
+  "max_products": 20,
+  "default_tags": ["electronics", "smartphone", "mobile"],
+  "search_queries": [
+    "best smartphones under 20000 India 2024 price",
+    "Redmi Realme Samsung budget phone India price specs",
+    "best camera phone under 15000 India review",
+    "5G smartphone under 15000 India price list"
+  ],
+  "attributes_schema": {
+    "ram_gb": "RAM in GB as a number",
+    "storage_gb": "internal storage in GB as a number",
+    "battery_mah": "battery capacity in mAh as a number",
+    "screen_inches": "screen size in inches as a number",
+    "camera_mp": "main rear camera in megapixels as a number",
+    "processor": "processor/chipset name e.g. Snapdragon 695",
+    "os": "operating system e.g. Android 14",
+    "5g": "supports 5G — true or false",
+    "charging_watts": "fast charging wattage as a number or null"
+  }
+}

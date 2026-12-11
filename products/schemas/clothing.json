@@ -1,0 +1,22 @@
+{
+  "category": "clothing",
+  "sub_category": "kids",
+  "currency": "INR",
+  "max_products": 20,
+  "default_tags": ["clothing", "kids", "apparel"],
+  "search_queries": [
+    "kids cotton t-shirt India price online",
+    "children summer clothes India price 2024",
+    "baby romper onesie India online price",
+    "kids school uniform India price brands"
+  ],
+  "attributes_schema": {
+    "size": "available sizes e.g. 2-3Y / 4-5Y / S / M / L",
+    "material": "fabric material e.g. 100% cotton / polyester blend",
+    "gender": "target gender: boys / girls / unisex",
+    "age_range": "suitable age range e.g. 2-5 years",
+    "wash_care": "washing instructions e.g. machine wash cold",
+    "season": "suitable season: summer / winter / all-season",
+    "closure_type": "closure type e.g. buttons / zipper / pull-on"
+  }
+}

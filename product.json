@@ -1,0 +1,1026 @@
+[
+  {
+    "id": "prod_001",
+    "name": "Apex Pro Wireless Mouse",
+    "sku": "MS-APX-WRL-01",
+    "description": "Ergonomic 25,000 DPI optical sensor gaming mouse with 80-hour battery life.",
+    "brand": "ApexTech",
+    "category": "Electronics > Computers > Peripherals",
+    "price": 79.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 340,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "Chameleon RGB",
+      "connectivity": "2.4GHz Wireless",
+      "weight": "63g"
+    },
+    "ratings": {
+      "average": 4.8,
+      "review_count": 2405
+    },
+    "tags": [
+      "gaming",
+      "wireless",
+      "mouse",
+      "rgb"
+    ],
+    "created_at": "2025-01-10T14:22:00Z"
+  },
+  {
+    "id": "prod_002",
+    "name": "Lumix Sleep Wake-Up Light",
+    "sku": "LT-LMX-SLP-02",
+    "description": "Sunrise simulation alarm clock with natural sounds and FM radio.",
+    "brand": "AuraHome",
+    "category": "Home & Kitchen > Bedding > Alarm Clocks",
+    "price": 45.5,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 89,
+      "status": "LOW_STOCK"
+    },
+    "attributes": {
+      "color": "Warm White",
+      "power_source": "Corded Electric",
+      "smart_features": "None"
+    },
+    "ratings": {
+      "average": 4.3,
+      "review_count": 890
+    },
+    "tags": [
+      "bedroom",
+      "clock",
+      "wellness",
+      "lighting"
+    ],
+    "created_at": "2025-02-18T09:15:30Z"
+  },
+  {
+    "id": "prod_003",
+    "name": "HydroPeak 32oz Water Bottle",
+    "sku": "WB-HPK-32-BLU",
+    "description": "Double-walled vacuum insulated stainless steel bottle with straw lid.",
+    "brand": "HydroPeak",
+    "category": "Sports & Outdoors > Recreation > Fitness",
+    "price": 28,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 1204,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "Pacific Blue",
+      "material": "Stainless Steel",
+      "capacity": "32oz"
+    },
+    "ratings": {
+      "average": 4.9,
+      "review_count": 5120
+    },
+    "tags": [
+      "insulated",
+      "water-bottle",
+      "fitness",
+      "eco-friendly"
+    ],
+    "created_at": "2024-11-05T11:00:00Z"
+  },
+  {
+    "id": "prod_004",
+    "name": "CoreStrength Resistance Bands",
+    "sku": "FIT-RB-SET-04",
+    "description": "Set of 5 heavy-duty latex loop bands with varying resistance levels.",
+    "brand": "FitLife",
+    "category": "Sports & Outdoors > Fitness > Strength Training",
+    "price": 14.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 0,
+      "status": "OUT_OF_STOCK"
+    },
+    "attributes": {
+      "material": "Natural Latex",
+      "pieces": 5,
+      "level": "Beginner to Advanced"
+    },
+    "ratings": {
+      "average": 4.5,
+      "review_count": 1340
+    },
+    "tags": [
+      "fitness",
+      "home-gym",
+      "bands",
+      "workout"
+    ],
+    "created_at": "2025-03-01T07:45:12Z"
+  },
+  {
+    "id": "prod_005",
+    "name": "Barista Pro Espresso Machine",
+    "sku": "APP-BPR-ESP-05",
+    "description": "15-bar pump espresso maker with integrated milk frother wand.",
+    "brand": "Caffeinate",
+    "category": "Home & Kitchen > Appliances > Coffee Makers",
+    "price": 299.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 45,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "Stainless Steel",
+      "pressure": "15 Bar",
+      "capacity": "1.8L"
+    },
+    "ratings": {
+      "average": 4.6,
+      "review_count": 622
+    },
+    "tags": [
+      "coffee",
+      "espresso",
+      "appliance",
+      "kitchen"
+    ],
+    "created_at": "2024-12-25T16:30:00Z"
+  },
+  {
+    "id": "prod_006",
+    "name": "Urban Explorer Backpack",
+    "sku": "BG-URB-EXP-06",
+    "description": "Water-resistant commuter backpack with 16-inch dedicated laptop sleeve.",
+    "brand": "PackCo",
+    "category": "Clothing, Shoes & Jewelry > Luggage & Travel",
+    "price": 65,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 210,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "Charcoal Grey",
+      "material": "Nylon",
+      "capacity": "25L"
+    },
+    "ratings": {
+      "average": 4.7,
+      "review_count": 1104
+    },
+    "tags": [
+      "backpack",
+      "travel",
+      "laptop",
+      "commuter"
+    ],
+    "created_at": "2025-01-15T08:00:00Z"
+  },
+  {
+    "id": "prod_007",
+    "name": "GlowSkin Vitamin C Serum",
+    "sku": "SC-GLW-VC-07",
+    "description": "Brightening facial serum with 15% pure Vitamin C and Hyaluronic Acid.",
+    "brand": "DermaPure",
+    "category": "Beauty & Personal Care > Skin Care > Facial Serums",
+    "price": 24.5,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 540,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "size": "1 oz",
+      "skin_type": "All",
+      "fragrance_free": true
+    },
+    "ratings": {
+      "average": 4.4,
+      "review_count": 2301
+    },
+    "tags": [
+      "skincare",
+      "serum",
+      "vitamin-c",
+      "beauty"
+    ],
+    "created_at": "2025-04-12T10:15:00Z"
+  },
+  {
+    "id": "prod_008",
+    "name": "ZenScent Lavender Candle",
+    "sku": "HD-ZEN-LAV-08",
+    "description": "Hand-poured soy wax aromatherapy candle with natural lavender essential oils.",
+    "brand": "ZenHome",
+    "category": "Home & Kitchen > Home Decor > Candles",
+    "price": 18.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 15,
+      "status": "LOW_STOCK"
+    },
+    "attributes": {
+      "scent": "Lavender",
+      "wax_type": "Soy",
+      "burn_time": "50 Hours"
+    },
+    "ratings": {
+      "average": 4.2,
+      "review_count": 450
+    },
+    "tags": [
+      "candle",
+      "decor",
+      "relaxation",
+      "aromatherapy"
+    ],
+    "created_at": "2025-05-01T13:40:00Z"
+  },
+  {
+    "id": "prod_009",
+    "name": "BakeMaster Silicone Mats",
+    "sku": "KT-BKM-MAT-09",
+    "description": "Pack of 2 non-stick silicone baking liners, reusable and heat resistant.",
+    "brand": "BakeMaster",
+    "category": "Home & Kitchen > Cookware > Bakeware",
+    "price": 12.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 670,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "pieces": 2,
+      "material": "Silicone",
+      "max_temp": "480F"
+    },
+    "ratings": {
+      "average": 4.8,
+      "review_count": 3110
+    },
+    "tags": [
+      "baking",
+      "kitchen",
+      "silicone",
+      "reusable"
+    ],
+    "created_at": "2025-02-10T11:20:00Z"
+  },
+  {
+    "id": "prod_010",
+    "name": "Titanium Multi-Tool",
+    "sku": "TL-TTN-MT-10",
+    "description": "14-in-1 heavy duty pocket multi-tool with nylon sheath carrier.",
+    "brand": "ForgeCraft",
+    "category": "Tools & Home Improvement > Hand Tools",
+    "price": 34.95,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 185,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "material": "Titanium Coated Steel",
+      "length": "4 inches",
+      "weight": "8oz"
+    },
+    "ratings": {
+      "average": 4.6,
+      "review_count": 720
+    },
+    "tags": [
+      "tools",
+      "edc",
+      "camping",
+      "pocket-tool"
+    ],
+    "created_at": "2024-10-18T15:55:00Z"
+  },
+  {
+    "id": "prod_011",
+    "name": "ErgoDesk Electric Standing Desk",
+    "sku": "OF-ERG-STND-11",
+    "description": "Motorized height adjustable desk with programmable memory presets.",
+    "brand": "ErgoOffice",
+    "category": "Office Products > Office Furniture > Desks",
+    "price": 389,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 24,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "Walnut/Black",
+      "dimensions": "55x28 inches",
+      "motor": "Dual"
+    },
+    "ratings": {
+      "average": 4.7,
+      "review_count": 530
+    },
+    "tags": [
+      "furniture",
+      "office",
+      "ergonomic",
+      "standing-desk"
+    ],
+    "created_at": "2024-09-05T09:00:00Z"
+  },
+  {
+    "id": "prod_012",
+    "name": "PureBrew Pour Over Kettle",
+    "sku": "KT-PB-GOOSE-12",
+    "description": "Gooseneck stainless steel kettle with built-in lid thermometer.",
+    "brand": "Caffeinate",
+    "category": "Home & Kitchen > Kitchen & Dining > Coffee",
+    "price": 39.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 112,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "Matte Black",
+      "capacity": "1.2L",
+      "stovetop_safe": true
+    },
+    "ratings": {
+      "average": 4.5,
+      "review_count": 642
+    },
+    "tags": [
+      "coffee",
+      "pour-over",
+      "kettle",
+      "kitchen"
+    ],
+    "created_at": "2025-01-22T14:10:00Z"
+  },
+  {
+    "id": "prod_013",
+    "name": "SoundCore Mini Bluetooth Speaker",
+    "sku": "EL-SC-MINI-13",
+    "description": "IPX7 waterproof portable speaker with 15W output and bass boost.",
+    "brand": "SonicWave",
+    "category": "Electronics > Audio > Portable Speakers",
+    "price": 34.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 890,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "Navy Blue",
+      "battery_life": "15 Hours",
+      "water_resistance": "IPX7"
+    },
+    "ratings": {
+      "average": 4.6,
+      "review_count": 4120
+    },
+    "tags": [
+      "speaker",
+      "bluetooth",
+      "waterproof",
+      "audio"
+    ],
+    "created_at": "2024-12-01T10:00:00Z"
+  },
+  {
+    "id": "prod_014",
+    "name": "FlexiYoga Eco Mat",
+    "sku": "SP-FY-MAT-14",
+    "description": "6mm thick non-slip TPE yoga mat with alignment body lines.",
+    "brand": "FlexiYoga",
+    "category": "Sports & Outdoors > Fitness > Yoga",
+    "price": 32.5,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 410,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "Emerald Green",
+      "material": "TPE Eco-Friendly",
+      "thickness": "6mm"
+    },
+    "ratings": {
+      "average": 4.7,
+      "review_count": 1845
+    },
+    "tags": [
+      "yoga",
+      "mat",
+      "fitness",
+      "eco"
+    ],
+    "created_at": "2025-03-14T08:25:00Z"
+  },
+  {
+    "id": "prod_015",
+    "name": "NutriBlend 900 Personal Blender",
+    "sku": "KT-NB-900-15",
+    "description": "High-speed single-serve nutrient extractor and smoothie maker.",
+    "brand": "NutriBlend",
+    "category": "Home & Kitchen > Kitchen Appliances > Blenders",
+    "price": 69.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 5,
+      "status": "LOW_STOCK"
+    },
+    "attributes": {
+      "power": "900W",
+      "capacity": "24oz",
+      "dishwasher_safe": true
+    },
+    "ratings": {
+      "average": 4.4,
+      "review_count": 2980
+    },
+    "tags": [
+      "blender",
+      "smoothie",
+      "appliance",
+      "kitchen"
+    ],
+    "created_at": "2024-11-20T17:45:00Z"
+  },
+  {
+    "id": "prod_016",
+    "name": "GamerX Mechanical Keyboard",
+    "sku": "EL-GX-MECH-16",
+    "description": "Tenkeyless mechanical keyboard featuring hot-swappable linear red switches.",
+    "brand": "ApexTech",
+    "category": "Electronics > Computers > Peripherals",
+    "price": 89.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 142,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "layout": "TKL (80%)",
+      "switches": "Linear Red",
+      "backlight": "RGB"
+    },
+    "ratings": {
+      "average": 4.8,
+      "review_count": 1150
+    },
+    "tags": [
+      "keyboard",
+      "mechanical",
+      "gaming",
+      "rgb"
+    ],
+    "created_at": "2025-02-28T12:00:00Z"
+  },
+  {
+    "id": "prod_017",
+    "name": "BreatheEasy HEPA Air Purifier",
+    "sku": "HD-BE-HEPA-17",
+    "description": "3-stage true HEPA air filter optimized for large rooms and pet dander.",
+    "brand": "AuraHome",
+    "category": "Home & Kitchen > Heating & Cooling > Air Purifiers",
+    "price": 119,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 64,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "coverage": "400 sq ft",
+      "filter_type": "True HEPA",
+      "noise_level": "24dB"
+    },
+    "ratings": {
+      "average": 4.6,
+      "review_count": 834
+    },
+    "tags": [
+      "air-purifier",
+      "hepa",
+      "allergy",
+      "home"
+    ],
+    "created_at": "2024-10-05T09:30:00Z"
+  },
+  {
+    "id": "prod_018",
+    "name": "GlowUp LED Ring Light",
+    "sku": "PH-GU-RING-18",
+    "description": "10-inch desktop ring light with extendable tripod stand and phone holder.",
+    "brand": "GlowUp",
+    "category": "Camera & Photo > Lighting > Ring Lights",
+    "price": 24.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 305,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "diameter": "10 inches",
+      "modes": "3 Light Modes",
+      "levels": "10 Brightness"
+    },
+    "ratings": {
+      "average": 4.3,
+      "review_count": 1420
+    },
+    "tags": [
+      "lighting",
+      "ring-light",
+      "streaming",
+      "vlog"
+    ],
+    "created_at": "2025-01-08T15:20:00Z"
+  },
+  {
+    "id": "prod_019",
+    "name": "CooksClassic Cast Iron Skillet",
+    "sku": "KT-CC-CI10-19",
+    "description": "Pre-seasoned 10.25-inch cast iron skillet featuring helper handle.",
+    "brand": "ForgeCraft",
+    "category": "Home & Kitchen > Cookware > Skillets",
+    "price": 26.95,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 198,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "material": "Cast Iron",
+      "size": "10.25 inch",
+      "pre_seasoned": true
+    },
+    "ratings": {
+      "average": 4.9,
+      "review_count": 4890
+    },
+    "tags": [
+      "cast-iron",
+      "skillet",
+      "cookware",
+      "kitchen"
+    ],
+    "created_at": "2024-08-20T11:15:00Z"
+  },
+  {
+    "id": "prod_020",
+    "name": "TrailBlazer Trekking Poles",
+    "sku": "SP-TB-POLE-20",
+    "description": "Pair of aircraft-grade aluminum collapsible hiking poles with cork grips.",
+    "brand": "HydroPeak",
+    "category": "Sports & Outdoors > Outdoor Recreation > Hiking",
+    "price": 42,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 0,
+      "status": "OUT_OF_STOCK"
+    },
+    "attributes": {
+      "material": "Aluminum 7075",
+      "weight_per_pair": "18 oz",
+      "locking": "Flip Lock"
+    },
+    "ratings": {
+      "average": 4.5,
+      "review_count": 612
+    },
+    "tags": [
+      "hiking",
+      "trekking",
+      "poles",
+      "outdoor"
+    ],
+    "created_at": "2025-04-02T13:00:00Z"
+  },
+  {
+    "id": "prod_021",
+    "name": "ChefKnife Pro 8-Inch",
+    "sku": "KT-CKP-8IN-21",
+    "description": "High-carbon German stainless steel professional kitchen chef knife.",
+    "brand": "ForgeCraft",
+    "category": "Home & Kitchen > Cutlery > Chef Knives",
+    "price": 54.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 88,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "blade_material": "German Steel",
+      "length": "8 inches",
+      "handle": "Pakkawood"
+    },
+    "ratings": {
+      "average": 4.7,
+      "review_count": 1055
+    },
+    "tags": [
+      "knife",
+      "chef",
+      "kitchen",
+      "cutlery"
+    ],
+    "created_at": "2024-12-12T10:45:00Z"
+  },
+  {
+    "id": "prod_022",
+    "name": "TravelSafe RFID Passport Wallet",
+    "sku": "BG-TS-RFID-22",
+    "description": "Slim leather passport holder wallet complete with integrated RFID blocking matrix.",
+    "brand": "PackCo",
+    "category": "Clothing, Shoes & Jewelry > Travel Accessories",
+    "price": 19.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 420,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "material": "Genuine Leather",
+      "color": "Cognac Brown",
+      "rfid_blocking": true
+    },
+    "ratings": {
+      "average": 4.6,
+      "review_count": 1780
+    },
+    "tags": [
+      "wallet",
+      "passport",
+      "travel",
+      "rfid"
+    ],
+    "created_at": "2025-03-20T16:10:00Z"
+  },
+  {
+    "id": "prod_023",
+    "name": "DermaRoll Microneedle Roller",
+    "sku": "SC-DR-05MM-23",
+    "description": "Cosmetic cosmetic needling roller utilizing 540 titanium 0.5mm micro needles.",
+    "brand": "DermaPure",
+    "category": "Beauty & Personal Care > Tools > Skin Care",
+    "price": 15.5,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 612,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "needle_material": "Titanium",
+      "needle_length": "0.5mm",
+      "count": 540
+    },
+    "ratings": {
+      "average": 4.2,
+      "review_count": 2190
+    },
+    "tags": [
+      "skincare",
+      "dermaroller",
+      "beauty",
+      "microneedle"
+    ],
+    "created_at": "2025-02-15T09:00:00Z"
+  },
+  {
+    "id": "prod_024",
+    "name": "WriteFine Gel Pen Pack",
+    "sku": "OF-WF-GEL-24",
+    "description": "Pack of 12 premium retractable black gel ink pens with fine 0.5mm tips.",
+    "brand": "ErgoOffice",
+    "category": "Office Products > Office Supplies > Pens",
+    "price": 11.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 1500,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "ink_color": "Black",
+      "tip_size": "0.5mm",
+      "count": 12
+    },
+    "ratings": {
+      "average": 4.8,
+      "review_count": 3410
+    },
+    "tags": [
+      "pens",
+      "office",
+      "supplies",
+      "stationery"
+    ],
+    "created_at": "2025-01-30T11:00:00Z"
+  },
+  {
+    "id": "prod_025",
+    "name": "SonicTooth Ultra Electric Toothbrush",
+    "sku": "BP-ST-ULT-25",
+    "description": "Sonic electric toothbrush featuring 5 smart modes alongside a 2-minute auto timer.",
+    "brand": "SonicWave",
+    "category": "Beauty & Personal Care > Oral Care > Toothbrushes",
+    "price": 59.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 230,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "White/Silver",
+      "modes": 5,
+      "vibrations": "40,000 VPM"
+    },
+    "ratings": {
+      "average": 4.5,
+      "review_count": 1940
+    },
+    "tags": [
+      "toothbrush",
+      "sonic",
+      "oral-care",
+      "dental"
+    ],
+    "created_at": "2024-11-14T08:30:00Z"
+  },
+  {
+    "id": "prod_026",
+    "name": "ComfortCloud Memory Foam Pillow",
+    "sku": "HD-CC-FOAM-26",
+    "description": "Ergonomic contour memory foam pillow configured for neck pain support.",
+    "brand": "AuraHome",
+    "category": "Home & Kitchen > Bedding > Pillows",
+    "price": 39.95,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 3,
+      "status": "LOW_STOCK"
+    },
+    "attributes": {
+      "material": "Memory Foam",
+      "size": "Standard",
+      "washable_cover": true
+    },
+    "ratings": {
+      "average": 4.4,
+      "review_count": 2870
+    },
+    "tags": [
+      "pillow",
+      "bedding",
+      "sleep",
+      "ergonomic"
+    ],
+    "created_at": "2025-04-20T22:15:00Z"
+  },
+  {
+    "id": "prod_027",
+    "name": "SitRight Lumbar Support Cushion",
+    "sku": "OF-SR-LUMB-27",
+    "description": "Premium memory foam back support cushion engineered for office chairs.",
+    "brand": "ErgoOffice",
+    "category": "Office Products > Furniture Accessories",
+    "price": 27.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 195,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "Black Mesh",
+      "material": "Memory Foam",
+      "straps": "Adjustable"
+    },
+    "ratings": {
+      "average": 4.3,
+      "review_count": 1120
+    },
+    "tags": [
+      "cushion",
+      "lumbar",
+      "office",
+      "ergonomic"
+    ],
+    "created_at": "2025-02-04T13:45:00Z"
+  },
+  {
+    "id": "prod_028",
+    "name": "FitTrack Smart Scale",
+    "sku": "BP-FT-SCALE-28",
+    "description": "Bluetooth body fat scale measuring weight, BMI, and muscle mass analytics.",
+    "brand": "FitLife",
+    "category": "Health & Household > Medical Supplies > Scales",
+    "price": 34.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 412,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "color": "Black Glass",
+      "connectivity": "Bluetooth",
+      "metrics": 13
+    },
+    "ratings": {
+      "average": 4.6,
+      "review_count": 3905
+    },
+    "tags": [
+      "scale",
+      "smart",
+      "fitness",
+      "health"
+    ],
+    "created_at": "2024-10-22T08:00:00Z"
+  },
+  {
+    "id": "prod_029",
+    "name": "CampLuxe Double Camping Hammock",
+    "sku": "SP-CL-HAMM-29",
+    "description": "Heavy-duty nylon parachute double hammock bundled with tree hanging straps.",
+    "brand": "HydroPeak",
+    "category": "Sports & Outdoors > Outdoor Recreation > Camping",
+    "price": 29.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 87,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "material": "210T Nylon",
+      "capacity": "500 lbs",
+      "size": "Double"
+    },
+    "ratings": {
+      "average": 4.8,
+      "review_count": 1432
+    },
+    "tags": [
+      "hammock",
+      "camping",
+      "outdoor",
+      "gear"
+    ],
+    "created_at": "2025-05-10T10:30:00Z"
+  },
+  {
+    "id": "prod_030",
+    "name": "AutoShield Dash Cam 4K",
+    "sku": "EL-AS-DC4K-30",
+    "description": "Ultra HD 4K dash camera setup complete with GPS, night vision, and Wi-Fi link.",
+    "brand": "ApexTech",
+    "category": "Electronics > Car Electronics",
+    "price": 129.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 56,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "resolution": "4K UHD",
+      "field_of_view": "170 Deg",
+      "wifi": true
+    },
+    "ratings": {
+      "average": 4.5,
+      "review_count": 724
+    },
+    "tags": [
+      "dashcam",
+      "car",
+      "camera",
+      "4k"
+    ],
+    "created_at": "2024-09-18T16:20:00Z"
+  },
+  {
+    "id": "prod_031",
+    "name": "MatteClay Hair Styling Paste",
+    "sku": "BP-MC-CLAY-31",
+    "description": "Strong hold matte finish styling clay paste suitable for men's hair.",
+    "brand": "DermaPure",
+    "category": "Beauty & Personal Care > Hair Care > Styling Products",
+    "price": 16,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 380,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "size": "3.4 oz",
+      "hold": "Strong",
+      "shine": "Matte"
+    },
+    "ratings": {
+      "average": 4.4,
+      "review_count": 915
+    },
+    "tags": [
+      "hair",
+      "styling",
+      "clay",
+      "grooming"
+    ],
+    "created_at": "2025-03-08T11:00:00Z"
+  },
+  {
+    "id": "prod_032",
+    "name": "FreshGreens Herb Planter Kit",
+    "sku": "HD-FG-HERB-32",
+    "description": "Indoor window herb garden starter kit complete with seeds, pots, and soil.",
+    "brand": "ZenHome",
+    "category": "Patio, Lawn & Garden > Gardening",
+    "price": 22.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 145,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "herbs": [
+        "Basil",
+        "Parsley",
+        "Cilantro"
+      ],
+      "pots": 3,
+      "indoor": true
+    },
+    "ratings": {
+      "average": 4.1,
+      "review_count": 520
+    },
+    "tags": [
+      "gardening",
+      "herb-kit",
+      "indoor",
+      "plants"
+    ],
+    "created_at": "2025-04-18T14:50:00Z"
+  },
+  {
+    "id": "prod_033",
+    "name": "PowerBank 20K Portable Charger",
+    "sku": "EL-PB-20K-33",
+    "description": "20,000mAh external battery power bank featuring USB-C PD power delivery.",
+    "brand": "SonicWave",
+    "category": "Electronics > Accessories > Power Banks",
+    "price": 39.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 620,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "capacity": "20,000mAh",
+      "ports": 3,
+      "fast_charging": true
+    },
+    "ratings": {
+      "average": 4.7,
+      "review_count": 2840
+    },
+    "tags": [
+      "powerbank",
+      "charger",
+      "portable",
+      "battery"
+    ],
+    "created_at": "2024-12-05T09:10:00Z"
+  },
+  {
+    "id": "prod_034",
+    "name": "SpeedJump Adjustable Rope",
+    "sku": "SP-SJ-ROPE-34",
+    "description": "Tangle-free speed jump rope designed using ball bearings for fitness cardio.",
+    "brand": "FitLife",
+    "category": "Sports & Outdoors > Fitness > Cardio",
+    "price": 9.99,
+    "currency": "USD",
+    "inventory": {
+      "quantity": 1100,
+      "status": "IN_STOCK"
+    },
+    "attributes": {
+      "material": "Steel Wire/PVC",
+      "length": "10ft (Adjustable)",
+      "bearings": true
+    },
+    "ratings": {
+      "average": 4.6,
+      "review_count": 1670
+    },
+    "tags": [
+      "jumprope",
+      "cardio",
+      "fitness",
+      "speed"
+    ],
+    "created_at": "2025-02-12T07:30:00Z"
+  }
+]

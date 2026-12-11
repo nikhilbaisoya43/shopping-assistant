@@ -1,0 +1,23 @@
+{
+  "category": "baby",
+  "sub_category": "feeding",
+  "currency": "INR",
+  "max_products": 25,
+  "default_tags": ["baby", "feeding", "infant"],
+  "search_queries": [
+    "best baby anti-colic bottle India price 2024",
+    "Philips Avent baby feeding bottle India review price",
+    "Dr Brown baby bottle India price",
+    "Mee Mee baby feeding bottle price India",
+    "baby bottle brands available India online"
+  ],
+  "attributes_schema": {
+    "volume_ml": "bottle capacity in millilitres as a number",
+    "material": "bottle material e.g. BPA-free plastic / silicone / glass",
+    "anti_colic": "does it have anti-colic venting system — true or false",
+    "age_range": "suitable age range e.g. 0-6 months",
+    "nipple_flow": "nipple flow rate: slow / medium / fast / variable or null",
+    "sterilizer_safe": "is it dishwasher or steam sterilizer safe — true or false",
+    "nipple_material": "nipple material e.g. silicone / latex"
+  }
+}

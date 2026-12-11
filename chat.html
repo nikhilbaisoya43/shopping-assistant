@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shopping Assistant</title>
+
+<!-- External libraries -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:          #0d0f14;
+    --sidebar:     #111318;
+    --chat-bg:     #13161c;
+    --surface:     #1a1d25;
+    --surface2:    #21252f;
+    --border:      #2a2e3a;
+    --accent:      #6c8ef7;
+    --accent2:     #a78bfa;
+    --user-bubble: #1e2d6b;
+    --bot-bubble:  #1a1d25;
+    --text:        #e8eaf0;
+    --muted:       #6b7280;
+    --success:     #34d399;
+    --warn:        #fbbf24;
+    --danger:      #f87171;
+    --radius:      14px;
+    --font:        'Sora', sans-serif;
+    --mono:        'JetBrains Mono', monospace;
+  }
+
+  body { font-family: var(--font); background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
+
+  /* ── SIDEBAR ─────────────────────────────────────────────────────────────── */
+  #sidebar {
+    width: 260px; min-width: 260px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; height: 100vh;
+    transition: width .22s ease, min-width .22s ease, opacity .2s ease;
+    overflow: hidden;
+  }
+  #sidebar.collapsed { width: 0; min-width: 0; opacity: 0; border-right: none; }
+
+  #sidebar-header { padding: 20px 16px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  #sidebar-header h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+
+  #session-list { flex: 1; overflow-y: auto; padding: 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+  #session-list::-webkit-scrollbar { width: 4px; }
+  #session-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .session-item { padding: 10px 12px; border-radius: 10px; cursor: pointer; transition: background .15s; display: flex; align-items: center; gap: 8px; }
+  .session-item:hover  { background: var(--surface); }
+  .session-item.active { background: var(--surface2); }
+  .session-item-body  { flex: 1; min-width: 0; }
+  .s-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-time  { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+
+  #sidebar-footer { padding: 12px 16px; border-top: 1px solid var(--border); }
+  .sidebar-btn { width: 100%; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 8px; font-family: var(--font); font-size: 12px; cursor: pointer; transition: all .15s; margin-top: 6px; }
+  .sidebar-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── CHAT PANEL ───────────────────────────────────────────────────────────── */
+  #chat { flex: 1; display: flex; flex-direction: column; background: var(--chat-bg); height: 100vh; overflow: hidden; }
+
+  #chat-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--sidebar); flex-shrink: 0;
+  }
+  #chat-header .title { font-size: 15px; font-weight: 600; }
+  #chat-header .sub   { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+
+  #sidebar-toggle { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; flex-shrink: 0; transition: all .15s; }
+  #sidebar-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+  .header-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 4px 10px; font-family: var(--font); font-size: 11px; cursor: pointer; transition: all .15s; white-space: nowrap; }
+  .header-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); display: inline-block; margin-right: 6px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+  /* ── MESSAGES ─────────────────────────────────────────────────────────────── */
+  #messages { flex: 1; overflow-y: auto; padding: 20px 20px 10px; display: flex; flex-direction: column; gap: 4px; }
+  #messages::-webkit-scrollbar { width: 4px; }
+  #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .msg-wrap { display: flex; flex-direction: column; max-width: 72%; position: relative; animation: fadeUp .25s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .user-wrap { align-self: flex-end; align-items: flex-end; }
+  .bot-wrap  { align-self: flex-start; align-items: flex-start; }
+
+  .msg { padding: 11px 15px; border-radius: var(--radius); font-size: 14px; line-height: 1.6; word-break: break-word; }
+  .msg.user { background: var(--user-bubble); border-bottom-right-radius: 4px; color: #dde5ff; }
+  .msg.bot  { background: var(--bot-bubble); border: 1px solid var(--border); border-bottom-left-radius: 4px; color: var(--text); }
+
+  /* Markdown inside bot messages */
+  .msg.bot p  { margin-bottom: 6px; }
+  .msg.bot p:last-child { margin-bottom: 0; }
+  .msg.bot ul, .msg.bot ol { padding-left: 18px; margin: 4px 0; }
+  .msg.bot li { margin-bottom: 3px; }
+  .msg.bot strong { color: #fff; }
+  .msg.bot code { font-family: var(--mono); font-size: 12px; background: var(--surface2); padding: 1px 5px; border-radius: 4px; }
+
+  /* Streaming cursor */
+  .streaming-cursor::after { content: '▍'; animation: blink .7s infinite; margin-left: 2px; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .msg-time { font-size: 10px; color: var(--muted); font-family: var(--mono); margin-top: 3px; padding: 0 4px; }
+
+  /* Copy / feedback row — shown on hover */
+  .msg-actions { display: none; flex-direction: row; gap: 4px; margin-top: 4px; }
+  .msg-wrap:hover .msg-actions { display: flex; }
+  .user-wrap .msg-actions { justify-content: flex-end; }
+  .msg-action-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 3px 9px; font-size: 11px; font-family: var(--font); cursor: pointer; transition: all .12s; }
+  .msg-action-btn:hover { color: var(--text); border-color: var(--accent); }
+  .msg-action-btn.active { border-color: var(--success); color: var(--success); }
+  .msg-action-btn.danger { border-color: var(--danger); color: var(--danger); }
+
+  /* ── PRODUCT CARDS ────────────────────────────────────────────────────────── */
+  .product-grid {
+    display: flex; gap: 12px; overflow-x: auto;
+    padding: 8px 0 12px; align-self: flex-start;
+    max-width: 95vw; scrollbar-width: thin;
+    animation: fadeUp .3s ease both; animation-delay: .05s;
+  }
+  .product-grid::-webkit-scrollbar { height: 4px; }
+  .product-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .product-card {
+    flex-shrink: 0; width: 190px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    cursor: pointer; transition: border-color .15s, transform .15s;
+    display: flex; flex-direction: column;
+  }
+  .product-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .product-img {
+    width: 100%; height: 120px; object-fit: cover;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; color: var(--muted); flex-shrink: 0;
+  }
+  .product-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .product-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+  .product-badge { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--warn); }
+  .product-name  { font-size: 13px; font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .product-brand { font-size: 11px; color: var(--muted); }
+  .product-price { font-size: 15px; font-weight: 600; color: var(--accent); margin-top: auto; }
+
+  .product-rating { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+  .product-rating .stars { color: var(--warn); }
+
+  .product-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .product-btn {
+    flex: 1; border: 1px solid var(--border); border-radius: 8px;
+    padding: 5px 8px; font-family: var(--font); font-size: 11px;
+    cursor: pointer; transition: all .12s; background: var(--surface2); color: var(--text);
+    text-align: center;
+  }
+  .product-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .product-btn.primary:hover { opacity: .85; }
+  .product-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .out-of-stock { opacity: .5; pointer-events: none; }
+
+  /* ── ACTION BUTTONS ───────────────────────────────────────────────────────── */
+  .buttons { align-self: flex-start; display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 8px; max-width: 85%; animation: fadeUp .3s ease both; animation-delay: .05s; }
+  .btn { border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 20px; padding: 7px 16px; font-family: var(--font); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s; white-space: nowrap; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(108,142,247,.08); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.primary   { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { opacity: .88; color: #fff; }
+  .btn.secondary { border-color: var(--accent2); color: var(--accent2); }
+  .btn.secondary:hover { background: rgba(167,139,250,.1); }
+
+  /* ── TYPING INDICATOR ─────────────────────────────────────────────────────── */
+  #typing { padding: 4px 20px 8px; display: none; align-items: center; gap: 6px; flex-shrink: 0; }
+  .dot-row { display: flex; gap: 4px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: bounce .9s infinite; }
+  .dot:nth-child(2) { animation-delay: .15s; }
+  .dot:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+  .typing-label { font-size: 12px; color: var(--muted); font-style: italic; }
+
+  /* ── INPUT AREA ───────────────────────────────────────────────────────────── */
+  #input-area { padding: 12px 20px 16px; display: flex; gap: 10px; align-items: flex-end; border-top: 1px solid var(--border); background: var(--sidebar); flex-shrink: 0; }
+  #input { flex: 1; background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 10px 18px; color: var(--text); font-family: var(--font); font-size: 14px; outline: none; transition: border-color .15s; resize: none; overflow-y: auto; min-height: 42px; max-height: 160px; line-height: 1.5; display: block; }
+  #input::placeholder { color: var(--muted); }
+  #input:focus { border-color: var(--accent); }
+  #send { background: var(--accent); border: none; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; color: #fff; transition: opacity .15s, transform .1s; flex-shrink: 0; }
+  #send:hover { opacity: .85; }
+  #send:active { transform: scale(.93); }
+  #send:disabled { opacity: .45; cursor: default; }
+
+  /* ── HEALTH MODAL ─────────────────────────────────────────────────────────── */
+  #health-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center; }
+  #health-overlay.visible { display: flex; }
+  #health-modal { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 24px; width: 400px; max-width: 92vw; display: flex; flex-direction: column; gap: 14px; }
+  #health-modal h3 { font-size: 15px; font-weight: 600; }
+  .health-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .health-row:last-child { border-bottom: none; }
+  .health-status { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+  .health-status.ok  { background: rgba(52,211,153,.12); color: var(--success); border: 1px solid rgba(52,211,153,.3); }
+  .health-status.err { background: rgba(248,113,113,.12); color: var(--danger); border: 1px solid rgba(248,113,113,.3); }
+
+  /* ── TOAST ────────────────────────────────────────────────────────────────── */
+  #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 16px; font-size: 13px; z-index: 300; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.visible { opacity: 1; }
+
+  /* ── WELCOME CHIPS ────────────────────────────────────────────────────────── */
+  .welcome-chips { align-self: flex-start; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip { border: 1px solid var(--accent); background: rgba(108,142,247,.08); color: var(--accent); border-radius: 20px; padding: 6px 14px; font-size: 13px; cursor: pointer; transition: all .15s; }
+  .chip:hover { background: rgba(108,142,247,.18); }
+
+  /* ── UPLOAD MODAL ─────────────────────────────────────────────────────────── */
+  #upload-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.75); backdrop-filter: blur(6px);
+    z-index: 400; align-items: center; justify-content: center;
+  }
+  #upload-overlay.visible { display: flex; }
+
+  #upload-modal {
+    background: #0f1117;
+    border: 1px solid #2d3148;
+    border-radius: 20px;
+    width: 780px; max-width: 96vw;
+    max-height: 92vh;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0,0,0,.6);
+  }
+
+  #upload-modal::-webkit-scrollbar { width: 4px; }
+  #upload-modal::-webkit-scrollbar-thumb { background: #2d3148; border-radius: 4px; }
+
+  .upl-header {
+    padding: 24px 28px 20px;
+    border-bottom: 1px solid #1e2235;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .upl-header-left { display: flex; flex-direction: column; gap: 4px; }
+  .upl-title { font-size: 18px; font-weight: 600; color: #e8eaf0; letter-spacing: -.3px; }
+  .upl-subtitle { font-size: 12px; color: #6b7280; font-family: var(--mono); }
+  .upl-close {
+    background: transparent; border: 1px solid #2a2e3a; color: #6b7280;
+    border-radius: 8px; width: 30px; height: 30px; font-size: 14px;
+    cursor: pointer; transition: all .15s; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .upl-close:hover { border-color: var(--danger); color: var(--danger); }
+
+  .upl-body { padding: 24px 28px; display: flex; flex-direction: column; gap: 22px; }
+
+  /* Two-column layout for form fields */
+  .upl-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .upl-field { display: flex; flex-direction: column; gap: 6px; }
+  .upl-field.full { grid-column: 1 / -1; }
+  .upl-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .6px; color: #6b7280;
+  }
+  .upl-label span { color: #f87171; margin-left: 2px; }
+  .upl-input {
+    background: #161923; border: 1.5px solid #2a2e3a; border-radius: 10px;
+    padding: 10px 14px; color: #e8eaf0; font-family: var(--font); font-size: 13px;
+    outline: none; transition: border-color .15s;
+  }
+  .upl-input::placeholder { color: #404555; }
+  .upl-input:focus { border-color: #a78bfa; }
+  .upl-input.error { border-color: #f87171; }
+  textarea.upl-input { resize: vertical; min-height: 68px; }
+
+  /* Drop zone */
+  .upl-dropzone {
+    border: 2px dashed #2a2e3a; border-radius: 14px;
+    padding: 36px 24px; text-align: center; cursor: pointer;
+    transition: all .2s; background: #0c0e14; position: relative;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .upl-dropzone:hover, .upl-dropzone.drag-over {
+    border-color: #a78bfa; background: rgba(167,139,250,.05);
+  }
+  .upl-dropzone.has-file { border-color: #34d399; background: rgba(52,211,153,.04); }
+  .upl-drop-icon { font-size: 32px; line-height: 1; }
+  .upl-drop-title { font-size: 14px; font-weight: 500; color: #c4c9d8; }
+  .upl-drop-sub { font-size: 11px; color: #6b7280; }
+  .upl-drop-formats { display: flex; gap: 8px; margin-top: 4px; }
+  .upl-fmt-badge {
+    font-size: 10px; font-weight: 700; font-family: var(--mono);
+    padding: 3px 8px; border-radius: 6px; letter-spacing: .5px;
+  }
+  .upl-fmt-badge.json { background: rgba(251,191,36,.1); color: #fbbf24; border: 1px solid rgba(251,191,36,.25); }
+  .upl-fmt-badge.csv  { background: rgba(52,211,153,.1);  color: #34d399; border: 1px solid rgba(52,211,153,.25); }
+  #upload-file-input { display: none; }
+
+  .upl-file-selected {
+    display: none; align-items: center; gap: 10px;
+    background: rgba(52,211,153,.07); border: 1px solid rgba(52,211,153,.2);
+    border-radius: 10px; padding: 10px 14px; margin-top: 4px;
+  }
+  .upl-file-selected.visible { display: flex; }
+  .upl-file-name { font-size: 13px; font-family: var(--mono); color: #34d399; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .upl-file-size { font-size: 11px; color: #6b7280; flex-shrink: 0; }
+  .upl-file-remove { background: none; border: none; color: #f87171; font-size: 16px; cursor: pointer; padding: 0 2px; line-height: 1; flex-shrink: 0; }
+
+  /* Upload progress */
+  .upl-progress-wrap { display: none; flex-direction: column; gap: 8px; }
+  .upl-progress-wrap.visible { display: flex; }
+  .upl-progress-label { font-size: 12px; color: #a78bfa; font-family: var(--mono); }
+  .upl-progress-bar-bg { background: #1a1d25; border-radius: 6px; height: 6px; overflow: hidden; }
+  .upl-progress-bar { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #6c8ef7, #a78bfa); transition: width .3s ease; width: 0%; }
+
+  /* Results */
+  .upl-result { display: none; flex-direction: column; gap: 14px; }
+  .upl-result.visible { display: flex; }
+  .upl-result-title { font-size: 13px; font-weight: 600; color: #e8eaf0; }
+  .upl-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+  .upl-stat {
+    flex: 1; min-width: 100px; background: #161923; border-radius: 12px;
+    padding: 14px; display: flex; flex-direction: column; gap: 4px;
+    border: 1px solid #2a2e3a; text-align: center;
+  }
+  .upl-stat-val { font-size: 22px; font-weight: 700; font-family: var(--mono); }
+  .upl-stat-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #6b7280; }
+  .upl-stat.ins  .upl-stat-val { color: #34d399; }
+  .upl-stat.upd  .upl-stat-val { color: #6c8ef7; }
+  .upl-stat.fail .upl-stat-val { color: #f87171; }
+  .upl-stat.tot  .upl-stat-val { color: #e8eaf0; }
+
+  .upl-errors-toggle { font-size: 12px; color: #f87171; cursor: pointer; background: none; border: none; font-family: var(--font); padding: 0; text-decoration: underline; }
+  .upl-errors-list { display: none; background: #161923; border: 1px solid rgba(248,113,113,.2); border-radius: 10px; padding: 12px; max-height: 140px; overflow-y: auto; }
+  .upl-errors-list.visible { display: block; }
+  .upl-error-row { font-size: 11px; font-family: var(--mono); color: #f87171; padding: 2px 0; border-bottom: 1px solid #1e2235; }
+  .upl-error-row:last-child { border-bottom: none; }
+
+  /* Footer */
+  .upl-footer {
+    padding: 16px 28px 24px; border-top: 1px solid #1e2235;
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+    flex-shrink: 0;
+  }
+  .upl-btn-cancel {
+    background: transparent; border: 1px solid #2a2e3a; color: #6b7280;
+    border-radius: 10px; padding: 10px 20px; font-family: var(--font); font-size: 13px;
+    cursor: pointer; transition: all .15s;
+  }
+  .upl-btn-cancel:hover { border-color: #6b7280; color: #e8eaf0; }
+  .upl-btn-upload {
+    background: linear-gradient(135deg, #a78bfa, #6c8ef7);
+    border: none; border-radius: 10px; padding: 10px 24px;
+    font-family: var(--font); font-size: 13px; font-weight: 600; color: #fff;
+    cursor: pointer; transition: opacity .15s; display: flex; align-items: center; gap: 8px;
+  }
+  .upl-btn-upload:hover { opacity: .88; }
+  .upl-btn-upload:disabled { opacity: .45; cursor: default; }
+  .upl-btn-upload-again {
+    background: #1a1d25; border: 1px solid #2a2e3a; color: #a78bfa;
+    border-radius: 10px; padding: 10px 20px; font-family: var(--font); font-size: 13px;
+    cursor: pointer; transition: all .15s;
+  }
+  .upl-btn-upload-again:hover { border-color: #a78bfa; }
+  .upl-btn-embed {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: none; border-radius: 10px; padding: 10px 20px;
+    font-family: var(--font); font-size: 13px; font-weight: 600; color: #fff;
+    cursor: pointer; transition: opacity .15s; display: flex; align-items: center; gap: 6px;
+  }
+  .upl-btn-embed:hover { opacity: .88; }
+  .upl-btn-embed:disabled { opacity: .45; cursor: default; }
+  .upl-embed-status {
+    font-size: 12px; color: #6ee7b7; background: #0d2b1e;
+    border: 1px solid #065f46; border-radius: 8px; padding: 8px 12px;
+    display: none;
+  }
+  .upl-embed-status.visible { display: block; }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<div id="sidebar">
+  <div id="sidebar-header">
+    <h2>🛍️ Shopping</h2>
+  </div>
+  <div id="session-list">
+    <div style="padding:16px 8px;font-size:12px;color:var(--muted);text-align:center;">Session history appears here</div>
+  </div>
+  <div id="sidebar-footer">
+    <button class="sidebar-btn" id="new-session-btn">＋ New Session</button>
+    <button class="sidebar-btn" id="health-btn">⚡ Check DB Status</button>
+  </div>
+</div>
+
+<!-- ── HEALTH MODAL ── -->
+<div id="health-overlay">
+  <div id="health-modal">
+    <h3>⚡ Database Status</h3>
+    <div id="health-rows"><div style="color:var(--muted);font-size:13px;">Checking…</div></div>
+    <button class="btn" id="health-close-btn" style="font-size:12px;">Close</button>
+  </div>
+</div>
+
+<!-- ── UPLOAD MODAL ── -->
+<div id="upload-overlay">
+  <div id="upload-modal">
+
+    <div class="upl-header">
+      <div class="upl-header-left">
+        <div class="upl-title">📦 Upload Product Catalog</div>
+        <div class="upl-subtitle">CSV or JSON · up to 20 MB · 2,000+ products supported</div>
+      </div>
+      <button class="upl-close" id="upl-close-btn">✕</button>
+    </div>
+
+    <div class="upl-body">
+
+      <!-- Sender info fields -->
+      <div class="upl-fields">
+        <div class="upl-field">
+          <label class="upl-label">Company Name <span>*</span></label>
+          <input id="upl-company"  class="upl-input" type="text" placeholder="e.g. Samsung India, boAt, Nike" autocomplete="off"/>
+        </div>
+        <div class="upl-field">
+          <label class="upl-label">Contact Person</label>
+          <input id="upl-contact" class="upl-input" type="text" placeholder="e.g. Rahul Sharma" autocomplete="off"/>
+        </div>
+        <div class="upl-field full">
+          <label class="upl-label">Notes</label>
+          <textarea id="upl-notes" class="upl-input" rows="2" placeholder="e.g. Q2 catalog update, new SKUs added for summer collection…"></textarea>
+        </div>
+      </div>
+
+      <!-- Drop zone -->
+      <div>
+        <div class="upl-label" style="margin-bottom:10px;">Product File <span style="color:#f87171;">*</span></div>
+        <div class="upl-dropzone" id="upl-dropzone">
+          <div class="upl-drop-icon">⬆</div>
+          <div class="upl-drop-title">Drop your file here or <span style="color:#a78bfa;text-decoration:underline;cursor:pointer;" id="upl-browse-link">browse</span></div>
+          <div class="upl-drop-sub">Each row = one product. Required columns: <code style="font-family:var(--mono);color:#a78bfa;">name</code>, <code style="font-family:var(--mono);color:#a78bfa;">price</code></div>
+          <div class="upl-drop-formats">
+            <span class="upl-fmt-badge json">JSON</span>
+            <span class="upl-fmt-badge csv">CSV</span>
+          </div>
+        </div>
+        <input type="file" id="upload-file-input" accept=".json,.csv"/>
+        <div class="upl-file-selected" id="upl-file-info">
+          <span style="font-size:18px;" id="upl-file-icon">📄</span>
+          <span class="upl-file-name" id="upl-file-name">—</span>
+          <span class="upl-file-size" id="upl-file-size"></span>
+          <button class="upl-file-remove" id="upl-file-remove" title="Remove file">✕</button>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="upl-progress-wrap" id="upl-progress">
+        <div class="upl-progress-label" id="upl-progress-label">Uploading…</div>
+        <div class="upl-progress-bar-bg"><div class="upl-progress-bar" id="upl-progress-bar"></div></div>
+      </div>
+
+      <!-- Results -->
+      <div class="upl-result" id="upl-result">
+        <div class="upl-result-title" id="upl-result-title">Upload complete</div>
+        <div class="upl-stats">
+          <div class="upl-stat tot"><div class="upl-stat-val" id="upl-stat-total">0</div><div class="upl-stat-lbl">Total</div></div>
+          <div class="upl-stat ins"><div class="upl-stat-val" id="upl-stat-ins">0</div><div class="upl-stat-lbl">Inserted</div></div>
+          <div class="upl-stat upd"><div class="upl-stat-val" id="upl-stat-upd">0</div><div class="upl-stat-lbl">Updated</div></div>
+          <div class="upl-stat fail"><div class="upl-stat-val" id="upl-stat-fail">0</div><div class="upl-stat-lbl">Failed</div></div>
+        </div>
+        <div id="upl-errors-section" style="display:none;">
+          <button class="upl-errors-toggle" id="upl-errors-toggle">Show errors ▾</button>
+          <div class="upl-errors-list" id="upl-errors-list"></div>
+        </div>
+        <div class="upl-embed-status" id="upl-embed-status"></div>
+      </div>
+
+    </div><!-- /upl-body -->
+
+    <div class="upl-footer">
+      <button class="upl-btn-cancel" id="upl-cancel-btn">Cancel</button>
+      <button class="upl-btn-upload-again" id="upl-again-btn" style="display:none;">↩ Upload Another</button>
+      <button class="upl-btn-embed" id="upl-embed-btn" style="display:none;">
+        🧠 Process for AI Search
+      </button>
+      <button class="upl-btn-upload" id="upl-submit-btn">
+        <span>⬆</span> Upload Products
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<!-- ── CHAT PANEL ── -->
+<div id="chat">
+  <div id="chat-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button id="sidebar-toggle" title="Toggle sidebar">☰</button>
+      <div>
+        <div class="title">🛍️ Shopping Assistant</div>
+        <div class="sub" id="chat-sub"><span class="status-dot"></span>Ready</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="header-btn" id="clear-btn">⊘ Clear</button>
+      <button class="header-btn" id="health-btn-header">⚡ Status</button>
+      <button class="header-btn" id="upload-open-btn" style="border-color:#a78bfa;color:#a78bfa;">📦 Upload Products</button>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:11px;font-family:var(--mono);color:var(--muted);" id="session-badge">—</div>
+    </div>
+  </div>
+
+  <div id="messages"></div>
+
+  <div id="typing">
+    <div class="dot-row"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <span class="typing-label" id="typing-label">Thinking…</span>
+  </div>
+
+  <div id="input-area">
+    <textarea id="input" rows="1" placeholder="Ask me anything — best baby bottle, budget laptops, Nike shoes…" autocomplete="off"></textarea>
+    <button id="send">➤</button>
+  </div>
+</div>
+
+<script>
+  // ── Config ─────────────────────────────────────────────────────────────────
+  const API = 'http://localhost:3001'
+
+  // Configure Marked.js for safe, readable output
+  marked.setOptions({ breaks: true, gfm: true })
+
+  // ── State ──────────────────────────────────────────────────────────────────
+  let sessionId = localStorage.getItem('shopping_session') || null
+  let userId    = null
+  let isSending = false
+
+  // ── DOM refs ───────────────────────────────────────────────────────────────
+  const msgs       = document.getElementById('messages')
+  const input      = document.getElementById('input')
+  const sendBtn    = document.getElementById('send')
+  const typingEl   = document.getElementById('typing')
+  const typingLbl  = document.getElementById('typing-label')
+  const chatSub    = document.getElementById('chat-sub')
+  const sessionBdg = document.getElementById('session-badge')
+
+  // ── Sidebar toggle ─────────────────────────────────────────────────────────
+  document.getElementById('sidebar-toggle').onclick = () =>
+    document.getElementById('sidebar').classList.toggle('collapsed')
+
+  // ── Toast ──────────────────────────────────────────────────────────────────
+  function toast(msg, duration = 2000) {
+    const el = document.getElementById('toast')
+    el.textContent = msg
+    el.classList.add('visible')
+    setTimeout(() => el.classList.remove('visible'), duration)
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  }
+
+  function timeStr() { return fmtTime(new Date()) }
+  function fmtTime(d) {
+    return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+  }
+
+  function renderMarkdown(text) {
+    const dirty = marked.parse(text || '')
+    return DOMPurify.sanitize(dirty, { USE_PROFILES: { html: true } })
+  }
+
+  function scrollToBottom() {
+    msgs.scrollTop = msgs.scrollHeight
+  }
+
+  function setSending(v) {
+    isSending = v
+    sendBtn.disabled = v
+    input.disabled   = v
+  }
+
+  // ── Session management ─────────────────────────────────────────────────────
+  async function initSession() {
+    try {
+      const url = sessionId
+        ? `${API}/chat/session?sessionId=${encodeURIComponent(sessionId)}`
+        : `${API}/chat/session`
+      const res  = await fetch(url)
+      const json = await res.json()
+      const data = json.data || json
+      sessionId  = data.sessionId
+      userId     = data.session?.userId || null
+      localStorage.setItem('shopping_session', sessionId)
+      sessionBdg.textContent = `Session ${sessionId.slice(0, 8)}`
+      chatSub.innerHTML = `<span class="status-dot"></span>Connected`
+      return true
+    } catch {
+      chatSub.innerHTML = `<span style="color:var(--danger)">● Offline — is the server running?</span>`
+      addBotMsg('⚠️ Cannot reach the server at `http://localhost:3001`.\n\nRun `npm start` in the project folder first.', [])
+      return false
+    }
+  }
+
+  // Load and render prior messages from MongoDB for this session
+  async function loadHistory() {
+    try {
+      const res  = await fetch(`${API}/chat/history?sessionId=${encodeURIComponent(sessionId)}&limit=50`)
+      const json = await res.json()
+      const data = json.data || json
+      const history = data.messages || []
+      if (!history.length) return false
+
+      history.forEach(msg => {
+        if (msg.role === 'user') {
+          addUserMsg(msg.content, msg.timestamp)
+        } else if (msg.role === 'assistant') {
+          addBotMsg(msg.content, [], [], null, msg.timestamp)
+        }
+      })
+      scrollToBottom()
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  function newSession() {
+    sessionId = null
+    localStorage.removeItem('shopping_session')
+    msgs.innerHTML = ''
+    initSession().then(ok => { if (ok) showWelcome() })
+  }
+
+  document.getElementById('new-session-btn').onclick = newSession
+
+  // ── Welcome message ────────────────────────────────────────────────────────
+  function showWelcome() {
+    addBotMsg(`Hi there! 👋 I'm your **Shopping Assistant** — powered by AI.
+
+Tell me what you're looking for and I'll find the best options for you. I can help with:
+- Product recommendations based on your needs & budget
+- Price comparisons
+- Product details & specifications
+- Adding items to your cart`, [])
+
+    // Quick-start suggestion chips
+    const chips = document.createElement('div')
+    chips.className = 'welcome-chips'
+    const suggestions = [
+      'Best baby bottles for colic',
+      'Laptops under ₹50,000',
+      'Nike running shoes',
+      'Compare smartphones',
+    ]
+    suggestions.forEach(s => {
+      const chip = document.createElement('button')
+      chip.className   = 'chip'
+      chip.textContent = s
+      chip.onclick     = () => { chips.remove(); sendMessage(s) }
+      chips.appendChild(chip)
+    })
+    msgs.appendChild(chips)
+    scrollToBottom()
+  }
+
+  // ── Message rendering ──────────────────────────────────────────────────────
+  function addUserMsg(text, timestamp) {
+    const wrap   = document.createElement('div')
+    wrap.className = 'msg-wrap user-wrap'
+
+    const bubble = document.createElement('div')
+    bubble.className = 'msg user'
+    bubble.textContent = text
+
+    const timeEl = document.createElement('div')
+    timeEl.className = 'msg-time'
+    timeEl.textContent = timestamp ? fmtTime(new Date(timestamp)) : timeStr()
+
+    const actions = document.createElement('div')
+    actions.className = 'msg-actions'
+    const copyBtn = makeActionBtn('⎘ Copy', () => {
+      navigator.clipboard.writeText(text).catch(() => {})
+      toast('Copied!')
+    })
+    actions.appendChild(copyBtn)
+
+    wrap.append(bubble, timeEl, actions)
+    msgs.appendChild(wrap)
+    scrollToBottom()
+  }
+
+  function addBotMsg(text, products = [], options = [], interactionId = null, timestamp) {
+    const wrap   = document.createElement('div')
+    wrap.className = 'msg-wrap bot-wrap'
+
+    const bubble = document.createElement('div')
+    bubble.className = 'msg bot'
+    bubble.innerHTML = renderMarkdown(text)
+
+    const timeEl = document.createElement('div')
+    timeEl.className = 'msg-time'
+    timeEl.textContent = timestamp ? fmtTime(new Date(timestamp)) : timeStr()
+
+    const actions = document.createElement('div')
+    actions.className = 'msg-actions'
+
+    // Copy button
+    const copyBtn = makeActionBtn('⎘ Copy', () => {
+      navigator.clipboard.writeText(text).catch(() => {})
+      toast('Copied!')
+    })
+    actions.appendChild(copyBtn)
+
+    // Feedback buttons
+    if (interactionId !== null) {
+      const thumbUp   = makeActionBtn('👍 Helpful',     () => sendFeedback(interactionId, 'helpful',     thumbUp,   thumbDown))
+      const thumbDown = makeActionBtn('👎 Not helpful', () => sendFeedback(interactionId, 'not_helpful', thumbDown, thumbUp))
+      actions.append(thumbUp, thumbDown)
+    }
+
+    wrap.append(bubble, timeEl, actions)
+    msgs.appendChild(wrap)
+
+    // Product cards
+    if (products?.length) {
+      msgs.appendChild(buildProductGrid(products))
+    }
+
+    // Action buttons
+    if (options?.length) {
+      msgs.appendChild(buildOptionButtons(options))
+    }
+
+    scrollToBottom()
+    return { wrap, bubble }
+  }
+
+  // Creates a streaming bot message shell — tokens stream into it
+  function addStreamingMsg() {
+    const wrap   = document.createElement('div')
+    wrap.className = 'msg-wrap bot-wrap'
+
+    const bubble = document.createElement('div')
+    bubble.className = 'msg bot streaming-cursor'
+
+    const timeEl = document.createElement('div')
+    timeEl.className = 'msg-time'
+    timeEl.textContent = timeStr()
+
+    wrap.append(bubble, timeEl)
+    msgs.appendChild(wrap)
+    scrollToBottom()
+    return { wrap, bubble }
+  }
+
+  function makeActionBtn(label, onClick) {
+    const btn = document.createElement('button')
+    btn.className   = 'msg-action-btn'
+    btn.textContent = label
+    btn.onclick     = onClick
+    return btn
+  }
+
+  // ── Product cards ──────────────────────────────────────────────────────────
+  function buildProductGrid(products) {
+    const grid = document.createElement('div')
+    grid.className = 'product-grid'
+    products.forEach(p => grid.appendChild(buildProductCard(p)))
+    return grid
+  }
+
+  function buildProductCard(p) {
+    const card = document.createElement('div')
+    card.className = 'product-card' + (p.in_stock === false ? ' out-of-stock' : '')
+    card.title = p.name
+
+    // Image / placeholder
+    const imgBox = document.createElement('div')
+    imgBox.className = 'product-img'
+    if (p.image) {
+      const img = document.createElement('img')
+      img.src = p.image
+      img.alt = p.name
+      img.onerror = () => { imgBox.textContent = '🛍️' }
+      imgBox.appendChild(img)
+    } else {
+      imgBox.textContent = categoryEmoji(p.category)
+    }
+    card.appendChild(imgBox)
+
+    // Body
+    const body = document.createElement('div')
+    body.className = 'product-body'
+
+    if (p.badge) {
+      const badge = document.createElement('div')
+      badge.className   = 'product-badge'
+      badge.textContent = p.badge
+      body.appendChild(badge)
+    }
+
+    const name = document.createElement('div')
+    name.className   = 'product-name'
+    name.textContent = p.name
+    body.appendChild(name)
+
+    if (p.brand) {
+      const brand = document.createElement('div')
+      brand.className   = 'product-brand'
+      brand.textContent = p.brand
+      body.appendChild(brand)
+    }
+
+    if (p.rating) {
+      const ratingEl = document.createElement('div')
+      ratingEl.className = 'product-rating'
+      ratingEl.innerHTML = `<span class="stars">${starStr(p.rating)}</span> ${p.rating} (${p.reviews || 0})`
+      body.appendChild(ratingEl)
+    }
+
+    const price = document.createElement('div')
+    price.className   = 'product-price'
+    price.textContent = p.price || '—'
+    body.appendChild(price)
+
+    if (p.in_stock === false) {
+      const oos = document.createElement('div')
+      oos.style.cssText = 'font-size:11px;color:var(--danger);margin-top:2px;'
+      oos.textContent = 'Out of stock'
+      body.appendChild(oos)
+    }
+
+    // Buttons
+    const btnRow = document.createElement('div')
+    btnRow.className = 'product-actions'
+
+    const viewBtn = document.createElement('button')
+    viewBtn.className   = 'product-btn'
+    viewBtn.textContent = '👁 View'
+    viewBtn.onclick = (e) => { e.stopPropagation(); trackEngagement(p.id, 'view') }
+
+    const cartBtn = document.createElement('button')
+    cartBtn.className   = 'product-btn primary'
+    cartBtn.textContent = '🛒 Add'
+    if (p.in_stock === false) cartBtn.disabled = true
+    cartBtn.onclick = (e) => {
+      e.stopPropagation()
+      trackEngagement(p.id, 'add_to_cart')
+      cartBtn.textContent = '✓ Added'
+      cartBtn.style.background = 'var(--success)'
+      cartBtn.style.borderColor = 'var(--success)'
+      setTimeout(() => {
+        cartBtn.textContent = '🛒 Add'
+        cartBtn.style.background = ''
+        cartBtn.style.borderColor = ''
+      }, 2000)
+      toast(`${p.name} added to cart!`)
+    }
+
+    btnRow.append(viewBtn, cartBtn)
+    body.appendChild(btnRow)
+    card.appendChild(body)
+
+    // Click whole card → view
+    card.onclick = () => trackEngagement(p.id, 'view')
+    return card
+  }
+
+  function starStr(rating) {
+    const full  = Math.round(rating)
+    const empty = 5 - full
+    return '★'.repeat(full) + '☆'.repeat(empty)
+  }
+
+  function categoryEmoji(cat) {
+    if (!cat) return '🛍️'
+    const map = { electronics: '💻', laptop: '💻', phone: '📱', baby: '🍼', shoes: '👟', clothes: '👕', food: '🍎', books: '📚', toys: '🧸', sports: '⚽', beauty: '💄', home: '🏠' }
+    const lower = cat.toLowerCase()
+    for (const [k, v] of Object.entries(map)) {
+      if (lower.includes(k)) return v
+    }
+    return '🛍️'
+  }
+
+  // ── Action buttons from options[] ──────────────────────────────────────────
+  function buildOptionButtons(options) {
+    const row = document.createElement('div')
+    row.className = 'buttons'
+
+    options.forEach(opt => {
+      if (opt.type === 'text_input') {
+        // Render as a styled chip that focuses the input
+        const btn = document.createElement('button')
+        btn.className   = 'btn secondary'
+        btn.textContent = opt.label || '✏️ Type a message'
+        btn.onclick     = () => {
+          if (opt.placeholder) input.placeholder = opt.placeholder
+          input.focus()
+          row.querySelectorAll('.btn').forEach(b => b.disabled = true)
+        }
+        row.appendChild(btn)
+      } else {
+        const btn = document.createElement('button')
+        btn.className   = `btn ${opt.style || ''}`
+        btn.textContent = opt.label
+        btn.onclick     = () => {
+          row.querySelectorAll('.btn').forEach(b => b.disabled = true)
+          sendMessage(opt.label, opt.config || {})
+        }
+        row.appendChild(btn)
+      }
+    })
+
+    return row
+  }
+
+  // ── Send message — streaming ───────────────────────────────────────────────
+  async function sendMessage(text, extraContext = {}) {
+    if (!text?.trim() || isSending) return
+    text = text.trim()
+
+    addUserMsg(text)
+    input.value   = ''
+    input.style.height = 'auto'
+    setSending(true)
+    typingEl.style.display = 'flex'
+    typingLbl.textContent  = 'Thinking…'
+
+    try {
+      const res = await fetch(`${API}/chat/message/stream`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ message: text, sessionId, userId }),
+      })
+
+      if (!res.ok) throw new Error(`Server error ${res.status}`)
+
+      typingEl.style.display = 'none'
+
+      const { wrap, bubble } = addStreamingMsg()
+      const reader  = res.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer    = ''
+      let fullText  = ''
+      let products  = []
+      let options   = []
+
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop()  // keep partial line
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue
+          try {
+            const data = JSON.parse(line.slice(6))
+
+            if (data.type === 'products') {
+              products = data.products || []
+              if (products.length) {
+                typingLbl.textContent = 'Finding products…'
+              }
+            }
+
+            if (data.type === 'token') {
+              fullText += data.text
+              bubble.innerHTML = renderMarkdown(fullText)
+              bubble.classList.add('streaming-cursor')
+              scrollToBottom()
+            }
+
+            if (data.type === 'done') {
+              bubble.classList.remove('streaming-cursor')
+              // Attach product grid & buttons after streaming completes
+              if (products.length)  wrap.parentNode.insertBefore(buildProductGrid(products), wrap.nextSibling)
+              if (options.length)   wrap.parentNode.insertBefore(buildOptionButtons(options), wrap.nextSibling?.nextSibling)
+              scrollToBottom()
+            }
+
+            if (data.type === 'error') {
+              bubble.classList.remove('streaming-cursor')
+              bubble.textContent = `⚠️ ${data.message}`
+            }
+          } catch { /* malformed chunk — skip */ }
+        }
+      }
+
+      // Add feedback/copy actions to the streamed message
+      const timeEl  = wrap.querySelector('.msg-time')
+      const actions = document.createElement('div')
+      actions.className = 'msg-actions'
+      actions.appendChild(makeActionBtn('⎘ Copy', () => {
+        navigator.clipboard.writeText(fullText).catch(() => {})
+        toast('Copied!')
+      }))
+      actions.appendChild(makeActionBtn('👍 Helpful',     () => sendFeedback(sessionId, 'helpful',     actions.children[1], actions.children[2])))
+      actions.appendChild(makeActionBtn('👎 Not helpful', () => sendFeedback(sessionId, 'not_helpful', actions.children[2], actions.children[1])))
+      wrap.insertBefore(actions, timeEl.nextSibling)
+
+    } catch (err) {
+      typingEl.style.display = 'none'
+      // Fallback: try the non-streaming endpoint
+      await sendMessageFallback(text)
+    } finally {
+      setSending(false)
+    }
+  }
+
+  // ── Non-streaming fallback ─────────────────────────────────────────────────
+  async function sendMessageFallback(text) {
+    typingEl.style.display = 'flex'
+    typingLbl.textContent  = 'Processing…'
+
+    try {
+      const res  = await fetch(`${API}/chat/message`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ message: text, sessionId, userId }),
+      })
+      const data = await res.json()
+      typingEl.style.display = 'none'
+
+      if (data.error) {
+        addBotMsg(`⚠️ Error: ${data.error}`, [], [])
+        return
+      }
+
+      addBotMsg(
+        data.message   || '(no response)',
+        data.products  || [],
+        data.options   || [],
+        sessionId,
+      )
+    } catch (err) {
+      typingEl.style.display = 'none'
+      addBotMsg('⚠️ Could not connect to the server. Make sure `npm start` is running.', [], [])
+    }
+  }
+
+  // ── Feedback ───────────────────────────────────────────────────────────────
+  async function sendFeedback(interactionId, rating, activeBtn, otherBtn) {
+    try {
+      await fetch(`${API}/chat/feedback`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ sessionId, interactionId, rating }),
+      })
+      activeBtn.classList.add('active')
+      if (otherBtn) otherBtn.disabled = true
+      toast(rating === 'helpful' ? '👍 Thanks for the feedback!' : '👎 Got it, we\'ll improve!')
+    } catch {
+      toast('Could not save feedback')
+    }
+  }
+
+  // ── Engagement tracking ────────────────────────────────────────────────────
+  async function trackEngagement(productId, action) {
+    try {
+      await fetch(`${API}/chat/engagement`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ sessionId, userId, productId, action }),
+      })
+    } catch { /* non-critical */ }
+  }
+
+  // ── Health check ───────────────────────────────────────────────────────────
+  async function showHealth() {
+    const overlay = document.getElementById('health-overlay')
+    const rows    = document.getElementById('health-rows')
+    overlay.classList.add('visible')
+    rows.innerHTML = '<div style="color:var(--muted);font-size:13px;">Checking connections…</div>'
+
+    try {
+      const res  = await fetch(`${API}/health`)
+      const data = await res.json()
+      const connections = data.connections || {}
+      rows.innerHTML = ''
+      const labels = { postgres: '🐘 PostgreSQL', vectorDb: '📐 pgvector', mongodb: '🍃 MongoDB', redis: '⚡ Redis' }
+      for (const [key, status] of Object.entries(connections)) {
+        const row = document.createElement('div')
+        row.className = 'health-row'
+        const isOk = status === 'ok'
+        row.innerHTML = `<span>${labels[key] || key}</span><span class="health-status ${isOk ? 'ok' : 'err'}">${isOk ? '✓ connected' : '✗ ' + status.replace('error: ','')}</span>`
+        rows.appendChild(row)
+      }
+    } catch {
+      rows.innerHTML = '<div style="color:var(--danger);font-size:13px;">⚠️ Server unreachable — make sure <code>npm start</code> is running.</div>'
+    }
+  }
+
+  document.getElementById('health-btn').onclick        = showHealth
+  document.getElementById('health-btn-header').onclick = showHealth
+  document.getElementById('health-close-btn').onclick  = () => document.getElementById('health-overlay').classList.remove('visible')
+  document.getElementById('health-overlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('health-overlay'))
+      document.getElementById('health-overlay').classList.remove('visible')
+  })
+
+  // ── Clear screen ───────────────────────────────────────────────────────────
+  document.getElementById('clear-btn').onclick = () => {
+    msgs.innerHTML = ''
+    showWelcome()
+  }
+
+  // ── Input handling ─────────────────────────────────────────────────────────
+  function autoGrow() {
+    input.style.height = 'auto'
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px'
+  }
+  input.addEventListener('input', autoGrow)
+
+  document.getElementById('send').onclick = () => sendMessage(input.value)
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      sendMessage(input.value)
+    }
+  })
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+  ;(async () => {
+    const ok = await initSession()
+    if (!ok) return
+    const hasHistory = await loadHistory()
+    if (!hasHistory) showWelcome()
+  })()
+
+  // ── Upload Modal ───────────────────────────────────────────────────────────
+  ;(() => {
+    const overlay     = document.getElementById('upload-overlay')
+    const fileInput   = document.getElementById('upload-file-input')
+    const dropzone    = document.getElementById('upl-dropzone')
+    const fileInfo    = document.getElementById('upl-file-info')
+    const fileName    = document.getElementById('upl-file-name')
+    const fileSize    = document.getElementById('upl-file-size')
+    const fileIcon    = document.getElementById('upl-file-icon')
+    const progressWrap= document.getElementById('upl-progress')
+    const progressBar = document.getElementById('upl-progress-bar')
+    const progressLbl = document.getElementById('upl-progress-label')
+    const resultWrap  = document.getElementById('upl-result')
+    const submitBtn   = document.getElementById('upl-submit-btn')
+    const againBtn    = document.getElementById('upl-again-btn')
+    const embedBtn    = document.getElementById('upl-embed-btn')
+    const embedStatus = document.getElementById('upl-embed-status')
+    const companyInp  = document.getElementById('upl-company')
+
+    let selectedFile   = null
+    let lastCompany    = null
+
+    function openModal() {
+      overlay.classList.add('visible')
+      resetModal()
+    }
+
+    function closeModal() {
+      overlay.classList.remove('visible')
+    }
+
+    function resetModal() {
+      selectedFile = null
+      lastCompany  = null
+      fileInfo.classList.remove('visible')
+      dropzone.classList.remove('has-file', 'drag-over')
+      progressWrap.classList.remove('visible')
+      resultWrap.classList.remove('visible')
+      progressBar.style.width = '0%'
+      submitBtn.style.display = ''
+      againBtn.style.display  = 'none'
+      embedBtn.style.display  = 'none'
+      embedBtn.disabled       = false
+      embedBtn.textContent    = '🧠 Process for AI Search'
+      embedStatus.classList.remove('visible')
+      submitBtn.disabled = false
+      companyInp.classList.remove('error')
+      document.getElementById('upl-errors-section').style.display = 'none'
+      document.getElementById('upl-errors-list').classList.remove('visible')
+      fileInput.value = ''
+    }
+
+    function setFile(file) {
+      if (!file) return
+      selectedFile = file
+      const ext = file.name.split('.').pop().toLowerCase()
+      fileIcon.textContent = ext === 'json' ? '📋' : '📊'
+      fileName.textContent = file.name
+      fileSize.textContent = formatBytes(file.size)
+      fileInfo.classList.add('visible')
+      dropzone.classList.add('has-file')
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B'
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB'
+    }
+
+    function animateProgress(targetPct, label) {
+      progressLbl.textContent = label
+      progressBar.style.width = targetPct + '%'
+    }
+
+    // ── Open / close ──────────────────────────────────────────────────────────
+    document.getElementById('upload-open-btn').onclick = openModal
+    document.getElementById('upl-close-btn').onclick   = closeModal
+    document.getElementById('upl-cancel-btn').onclick  = closeModal
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal() })
+    againBtn.onclick = resetModal
+
+    // ── File selection via button ─────────────────────────────────────────────
+    document.getElementById('upl-browse-link').onclick = (e) => { e.stopPropagation(); fileInput.click() }
+    dropzone.onclick = () => fileInput.click()
+    fileInput.onchange = (e) => { if (e.target.files[0]) setFile(e.target.files[0]) }
+
+    // ── Remove selected file ──────────────────────────────────────────────────
+    document.getElementById('upl-file-remove').onclick = (e) => {
+      e.stopPropagation()
+      selectedFile = null
+      fileInfo.classList.remove('visible')
+      dropzone.classList.remove('has-file')
+      fileInput.value = ''
+    }
+
+    // ── Drag and drop ─────────────────────────────────────────────────────────
+    dropzone.addEventListener('dragenter', e => { e.preventDefault(); dropzone.classList.add('drag-over') })
+    dropzone.addEventListener('dragover',  e => { e.preventDefault() })
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'))
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault()
+      dropzone.classList.remove('drag-over')
+      const file = e.dataTransfer.files[0]
+      if (file) setFile(file)
+    })
+
+    // ── Errors toggle ─────────────────────────────────────────────────────────
+    document.getElementById('upl-errors-toggle').onclick = function() {
+      const list = document.getElementById('upl-errors-list')
+      const open = list.classList.toggle('visible')
+      this.textContent = open ? 'Hide errors ▴' : 'Show errors ▾'
+    }
+
+    // ── Submit ────────────────────────────────────────────────────────────────
+    submitBtn.onclick = async () => {
+      const company = companyInp.value.trim()
+      if (!company) {
+        companyInp.classList.add('error')
+        companyInp.focus()
+        return
+      }
+      companyInp.classList.remove('error')
+
+      if (!selectedFile) {
+        dropzone.style.borderColor = '#f87171'
+        setTimeout(() => dropzone.style.borderColor = '', 1200)
+        return
+      }
+
+      submitBtn.disabled = true
+      progressWrap.classList.add('visible')
+      resultWrap.classList.remove('visible')
+      animateProgress(15, 'Preparing upload…')
+
+      const form = new FormData()
+      form.append('file',           selectedFile)
+      form.append('company_name',   company)
+      form.append('contact_person', document.getElementById('upl-contact').value.trim())
+      form.append('notes',          document.getElementById('upl-notes').value.trim())
+
+      // Fake progress pulse while waiting
+      let pct = 15
+      const ticker = setInterval(() => {
+        pct = Math.min(pct + 3, 85)
+        animateProgress(pct, pct < 50 ? 'Uploading…' : 'Processing products…')
+      }, 400)
+
+      try {
+        const res  = await fetch(`${API}/api/products/upload`, { method: 'POST', body: form })
+        const json = await res.json()
+        const data = json.data || json
+
+        clearInterval(ticker)
+        animateProgress(100, 'Done!')
+
+        setTimeout(() => {
+          progressWrap.classList.remove('visible')
+          showResult(data)
+        }, 500)
+
+      } catch (err) {
+        clearInterval(ticker)
+        progressWrap.classList.remove('visible')
+        submitBtn.disabled = false
+        toast('Upload failed: ' + err.message, 4000)
+      }
+    }
+
+    function showResult(data) {
+      document.getElementById('upl-stat-total').textContent = data.total   || 0
+      document.getElementById('upl-stat-ins').textContent   = data.inserted|| 0
+      document.getElementById('upl-stat-upd').textContent   = data.updated || 0
+      document.getElementById('upl-stat-fail').textContent  = data.failed  || 0
+
+      const company = data.company_name ? ` from ${data.company_name}` : ''
+      document.getElementById('upl-result-title').textContent =
+        data.failed === data.total ? '⚠️ Upload failed — no products saved'
+        : data.failed > 0 ? `⚠️ Upload complete${company} (with errors)`
+        : `✓ Upload complete${company}`
+
+      const errSection = document.getElementById('upl-errors-section')
+      if (data.errors?.length) {
+        errSection.style.display = ''
+        const list = document.getElementById('upl-errors-list')
+        list.innerHTML = data.errors.slice(0, 50).map(e =>
+          `<div class="upl-error-row">Row ${e.row}: ${e.reason}</div>`
+        ).join('')
+        if (data.errors.length > 50) {
+          list.innerHTML += `<div class="upl-error-row" style="color:#6b7280;">… and ${data.errors.length - 50} more</div>`
+        }
+      } else {
+        errSection.style.display = 'none'
+      }
+
+      resultWrap.classList.add('visible')
+      submitBtn.style.display = 'none'
+      againBtn.style.display  = ''
+
+      const saved = (data.inserted || 0) + (data.updated || 0)
+      if (saved > 0) {
+        lastCompany = data.company_name || null
+        embedBtn.style.display = ''
+        embedStatus.classList.remove('visible')
+        toast(`📦 ${saved} products saved to the catalog!`, 3000)
+      }
+    }
+
+    embedBtn.addEventListener('click', async () => {
+      embedBtn.disabled = true
+      embedBtn.textContent = '⏳ Processing…'
+      embedStatus.classList.add('visible')
+      embedStatus.textContent = 'Generating embeddings with Ollama all-minilm… this may take a minute.'
+
+      try {
+        const body = lastCompany ? { company_name: lastCompany } : {}
+        const res  = await fetch(`${API}/api/products/embed`, {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body:    JSON.stringify(body),
+        })
+        const data = await res.json()
+        const d = data.data || data
+
+        if (!res.ok) throw new Error(d.error || 'Embed failed')
+
+        embedStatus.textContent =
+          `✅ ${d.embedded} / ${d.total} products indexed for AI search` +
+          (d.failed ? ` · ${d.failed} failed` : '')
+        embedBtn.textContent = '✓ Processed'
+        toast(`🧠 ${d.embedded} products ready for AI search!`, 3500)
+      } catch (err) {
+        embedStatus.textContent = `⚠️ ${err.message}`
+        embedBtn.disabled  = false
+        embedBtn.textContent = '🧠 Process for AI Search'
+      }
+    })
+  })()
+</script>
+</body>
+</html>
