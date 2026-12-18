@@ -163,6 +163,17 @@ A single-file chat UI with everything built in.
 
 ## Setup
 
+### Quick start (local, one command)
+```bash
+brew install postgresql@15 redis ollama   # + mongodb-community (mongodb/brew tap) + pgvector, once
+ollama pull all-minilm && ollama pull qwen2.5:1.5b
+./dev.sh          # starts redis + mongodb, creates DBs, runs setup, starts server, prints the URL
+./dev.sh test     # offline smoke test with a fake LLM (separate *_test DBs)
+./dev.sh status   # what is running
+./dev.sh stop     # stops server + redis + mongodb (postgres is left running)
+```
+Open the printed URL (http://localhost:3001/). Config: `.env.local` (auto-created from `.env.example`).
+
 ### Prerequisites
 - Node.js 18+
 - PostgreSQL (port 5432) — `shopping_db`

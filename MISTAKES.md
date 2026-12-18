@@ -55,3 +55,26 @@ Log of mistakes made during development. Check this before every fix.
 ### `INTENTS` no longer exported from `intentDetection.js`
 - **Problem:** `layers.js`, `promptAssembly.js`, and `responseFormatter.js` all imported `INTENTS` — threw `TypeError: Cannot read properties of undefined` after refactor removed the export
 - **Fix:** Removed all `INTENTS` imports; replaced every `INTENTS.X` reference with the plain string value (e.g. `'product_recommendation'`). `layers.js` routing now uses `pipeline_handler` from DB dynamically.
+
+---
+
+## Local run (dev.sh work)
+
+### setup.js ignored env DB names / hardcoded old machines
+- **Problem:** `scripts/setup.js` hardcoded `mydb`, `shopping_db`, `shopping_vectors`, `shopping_chat`, Redis db 1, port 5433 + user `astrology`, so it couldn't target test DBs or a single local Postgres.
+- **Fix:** all read from env (`SHOPPING_DB`, `SHOPPING_VECTOR_URL`, `SHOPPING_MONGO_DB`, `SHOPPING_REDIS_DB`), admin DB = `postgres`.
+
+### Empty DB_PASSWORD replaced by default
+- **Problem:** `process.env.DB_PASSWORD || 'strongpassword'` turns an empty (trust-auth) password into a wrong one.
+- **Fix:** use `??` in `config/connections.js` and `scripts/setup.js`.
+
+### pgvector column was vector(1536) in setup.js
+- **Problem:** all-minilm is 384-dim; inserts would fail (was already logged once, setup.js header still had 1536).
+- **Fix:** `vector(384)` in `scripts/setup.js`.
+
+### Redis client never connected at startup
+- **Problem:** `index.js` passed an unopened `redisClient` to the chat router; session store silently swallowed "client is closed", so sessions never persisted until `/health` was hit.
+- **Fix:** `connectRedis()` at startup in `index.js`.
+
+### chat.html hardcoded `http://localhost:3001`
+- **Fix:** `API = location.origin` when served over http; server now serves `chat.html` at `/`.

@@ -24,3 +24,10 @@ These rules are mandatory. Follow them in every session without exception.
 - Always send `body: '{}'` for empty POST requests
 - Frontend must NOT contain hardcoded business/behavior logic
 - Backend controls UI conditionally via `actions` and `frontend_hooks` objects
+
+## Commands
+
+- `./dev.sh` — start redis + mongodb (brew services run), create DBs, run setup, start server, print URL
+- `./dev.sh test` — offline smoke test vs fake LLM stub (tests/fakeLlm.js), test DBs only
+- `./dev.sh status` / `./dev.sh stop` — status / stop server + redis + mongodb (never postgres)
+- `ollama pull all-minilm && ollama pull qwen2.5:1.5b` — models (never run the real LLM from tests)

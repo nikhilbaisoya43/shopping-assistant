@@ -22,8 +22,8 @@ const pgPool = new Pool({
   host:     process.env.DB_HOST        || '127.0.0.1',
   port:     process.env.DB_PORT        || 5432,
   database: process.env.SHOPPING_DB    || 'shopping_db',   // dedicated shopping DB
-  user:     process.env.DB_USER        || 'nikhil',
-  password: process.env.DB_PASSWORD    || 'strongpassword',
+  user:     process.env.DB_USER        || process.env.USER || 'postgres',
+  password: process.env.DB_PASSWORD    ?? 'strongpassword',
   ssl:      process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
   max: 20,
   idleTimeoutMillis: 30000,
@@ -42,7 +42,7 @@ const vectorPool = new Pool({
 })
 
 function buildVectorUrl() {
-  return 'postgresql://astrology:astrology_pass@localhost:5433/shopping_vectors'
+  return `postgresql://${process.env.USER || 'postgres'}@127.0.0.1:5432/shopping_vectors`
 }
 
 vectorPool.on('error', (err) => console.error('[pgvector] Unexpected error:', err.message))
@@ -53,7 +53,7 @@ let _mongoDB = null
 
 async function getMongoDb() {
   if (!_mongoClient) {
-    _mongoClient = new MongoClient(process.env.MONGODB, {
+    _mongoClient = new MongoClient(process.env.MONGODB || 'mongodb://127.0.0.1:27017', {
       serverSelectionTimeoutMS: 5000,
     })
     await _mongoClient.connect()

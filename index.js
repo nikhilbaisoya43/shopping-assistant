@@ -13,9 +13,10 @@
 require('dotenv').config({ path: '.env.local' })
 
 const express = require('express')
+const path    = require('path')
 const cors    = require('cors')
 
-const { checkConnections, getMongoDb, redisClient } = require('./config/connections')
+const { checkConnections, getMongoDb, redisClient, connectRedis } = require('./config/connections')
 const { handleMessage }          = require('./layers')
 const { saveFeedback, logProductEngagement } = require('./core/feedbackLoop')
 const { checkScope, getBlockedMessage }      = require('./core/scopeGuard')
@@ -88,10 +89,13 @@ async function* shoppingStream({ message, sessionId, userId }) {
 }
 
 const app  = express()
-const PORT = process.env.CHAT_NODE_PORT || 3001
+const PORT = process.env.CHAT_NODE_PORT || process.env.PORT || 3001
 
 app.use(cors())
 app.use(express.json({ limit: '10mb' }))
+
+// Serve the chat UI from the same server (one URL: http://localhost:PORT/)
+app.get('/', (_req, res) => res.sendFile(path.join(__dirname, 'chat.html')))
 app.use('/admin/intents',       adminIntentsRouter)
 app.use('/api/products/upload', productUploadRouter)
 app.use('/api/products/embed',  productEmbedRouter)
@@ -173,6 +177,7 @@ app.post('/chat/engagement', async (req, res) => {
 
 // ── Start ─────────────────────────────────────────────────────────────────────
 ;(async () => {
+  await connectRedis().catch((e) => console.warn('[Redis] not connected at startup:', e.message))
   await preloadIntentConfig()
   app.listen(PORT, () => {
     console.log(`Shopping Assistant running on http://localhost:${PORT}`)

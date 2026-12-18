@@ -537,7 +537,7 @@
 
 <script>
   // ── Config ─────────────────────────────────────────────────────────────────
-  const API = 'http://localhost:3001'
+  const API = location.protocol.startsWith('http') ? location.origin : 'http://localhost:3001'
 
   // Configure Marked.js for safe, readable output
   marked.setOptions({ breaks: true, gfm: true })

@@ -1,0 +1,11 @@
+name,brand,category,sub_category,price,currency,description,sku,tags,stock_qty,rating
+Apex Pro Wireless Mouse,Apex,electronics,mouse,1499,INR,Ergonomic wireless mouse with 2.4GHz receiver,SMP-001,"mouse,wireless,office",50,4.4
+Zen Silent Mouse,Zen,electronics,mouse,899,INR,Silent click wireless mouse for office use,SMP-002,"mouse,silent",80,4.1
+Bolt Mechanical Keyboard,Bolt,electronics,keyboard,3499,INR,RGB mechanical keyboard with blue switches,SMP-003,"keyboard,gaming",30,4.6
+Nova Bluetooth Headphones,Nova,electronics,audio,2499,INR,Over-ear bluetooth headphones 30h battery,SMP-004,"headphones,bluetooth",40,4.3
+Pixel USB-C Charger 65W,Pixel,electronics,charger,1299,INR,Fast GaN charger 65W,SMP-005,"charger,usb-c",100,4.5
+TinySip Baby Bottle 240ml,TinySip,baby,feeding,499,INR,Anti-colic BPA-free baby bottle,SMP-006,"baby,bottle,feeding",120,4.2
+SoftNest Baby Blanket,SoftNest,baby,bedding,799,INR,Soft cotton baby blanket,SMP-007,"baby,blanket",60,4.7
+Cozy Kids Hoodie,Cozy,clothing,kids,999,INR,Warm fleece hoodie for kids,SMP-008,"kids,hoodie",70,4.0
+Urban Denim Jacket,Urban,clothing,men,2299,INR,Classic blue denim jacket,SMP-009,"jacket,denim",35,4.4
+Trail Running Shoes,Stride,clothing,footwear,2799,INR,Lightweight running shoes,SMP-010,"shoes,running",45,4.5

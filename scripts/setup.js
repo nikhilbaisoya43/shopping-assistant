@@ -11,7 +11,7 @@
  *  │    tables: users, products, orders, cart, cart_items            │
  *  ├─────────────────────────────────────────────────────────────────┤
  *  │  pgvector    (port 5433) → new DB: shopping_vectors             │
- *  │    table:  product_knowledge (with vector(1536) column)         │
+ *  │    table:  product_knowledge (with vector(384) column)         │
  *  ├─────────────────────────────────────────────────────────────────┤
  *  │  MongoDB     (Atlas)     → new DB: shopping_chat                │
  *  │    collections: conversations, interactions, feedback,          │
@@ -30,6 +30,8 @@ const { createClient } = require('redis')
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
+const SHOP_DB = process.env.SHOPPING_DB || 'shopping_db'
+
 function log(db, msg)   { console.log(`  [${db}] ${msg}`) }
 function ok(db, msg)    { console.log(`  ✓ [${db}] ${msg}`) }
 function fail(db, msg)  { console.error(`  ✗ [${db}] ${msg}`) }
@@ -44,22 +46,22 @@ async function setupPostgres() {
   const admin = new Client({
     host:     process.env.DB_HOST     || '127.0.0.1',
     port:     parseInt(process.env.DB_PORT) || 5432,
-    database: process.env.DB_NAME     || 'mydb',       // existing DB as entry point
-    user:     process.env.DB_USER     || 'nikhil',
-    password: process.env.DB_PASSWORD || 'strongpassword',
+    database: process.env.DB_ADMIN_DB || 'postgres',   // always-present DB as entry point
+    user:     process.env.DB_USER     || process.env.USER || 'postgres',
+    password: process.env.DB_PASSWORD ?? 'strongpassword',
     ssl: false,
   })
 
   try {
     await admin.connect()
-    log('PG', 'Connected to mydb')
+    log('PG', 'Connected to admin DB')
 
     // Create shopping_db if it doesn't exist
     const exists = await admin.query(
-      `SELECT 1 FROM pg_database WHERE datname = 'shopping_db'`
+      `SELECT 1 FROM pg_database WHERE datname = $1`, [SHOP_DB]
     )
     if (exists.rows.length === 0) {
-      await admin.query('CREATE DATABASE shopping_db')
+      await admin.query(`CREATE DATABASE "${SHOP_DB}"`)
       ok('PG', 'Created database: shopping_db')
     } else {
       ok('PG', 'Database shopping_db already exists — skipping create')
@@ -72,9 +74,9 @@ async function setupPostgres() {
   const pool = new Pool({
     host:     process.env.DB_HOST     || '127.0.0.1',
     port:     parseInt(process.env.DB_PORT) || 5432,
-    database: 'shopping_db',
-    user:     process.env.DB_USER     || 'nikhil',
-    password: process.env.DB_PASSWORD || 'strongpassword',
+    database: SHOP_DB,
+    user:     process.env.DB_USER     || process.env.USER || 'postgres',
+    password: process.env.DB_PASSWORD ?? 'strongpassword',
     ssl: false,
   })
 
@@ -340,9 +342,11 @@ Return this JSON and nothing else:
 async function setupPgVector() {
   header('pgvector  →  shopping_vectors  (port 5433)')
 
-  const vectorUrl = process.env.SHOPPING_VECTOR_URL || 'postgresql://astrology:astrology_pass@localhost:5433/shopping_vectors'
-  const adminUrl  = vectorUrl.replace(/\/[^/]+$/, '/postgres')
+  const vectorUrl = process.env.SHOPPING_VECTOR_URL || `postgresql://${process.env.USER || 'postgres'}@127.0.0.1:5432/shopping_vectors`
   const parsed    = new URL(vectorUrl)
+  const VEC_DB    = decodeURIComponent(parsed.pathname.slice(1))
+  const adminU    = new URL(vectorUrl); adminU.pathname = '/postgres'
+  const adminUrl  = adminU.toString()
 
   // Connect to postgres (system DB) to run CREATE DATABASE if needed
   const admin = new Client({ connectionString: adminUrl })
@@ -351,10 +355,10 @@ async function setupPgVector() {
     log('pgvector', `Connected to ${parsed.pathname.slice(1)}`)
 
     const exists = await admin.query(
-      `SELECT 1 FROM pg_database WHERE datname = 'shopping_vectors'`
+      `SELECT 1 FROM pg_database WHERE datname = $1`, [VEC_DB]
     )
     if (exists.rows.length === 0) {
-      await admin.query('CREATE DATABASE shopping_vectors')
+      await admin.query(`CREATE DATABASE "${VEC_DB}"`)
       ok('pgvector', 'Created database: shopping_vectors')
     } else {
       ok('pgvector', 'Database shopping_vectors already exists — skipping create')
@@ -364,8 +368,7 @@ async function setupPgVector() {
   }
 
   // Connect to shopping_vectors to create the knowledge table
-  const shoppingVectorUrl = `postgresql://${parsed.username}:${parsed.password}@${parsed.hostname}:${parsed.port}/shopping_vectors`
-  const pool = new Pool({ connectionString: shoppingVectorUrl })
+  const pool = new Pool({ connectionString: vectorUrl })
   const client = await pool.connect()
 
   try {
@@ -382,7 +385,7 @@ async function setupPgVector() {
         content     TEXT    NOT NULL,
         metadata    JSONB   DEFAULT '{}',
         source      TEXT,
-        embedding   vector(1536),
+        embedding   vector(384),
         created_at  TIMESTAMP DEFAULT NOW()
       )
     `)
@@ -419,13 +422,13 @@ async function setupPgVector() {
 async function setupMongoDB() {
   header('MongoDB Atlas  →  shopping_chat')
 
-  const mongoClient = new MongoClient(process.env.MONGODB, {
+  const mongoClient = new MongoClient(process.env.MONGODB || 'mongodb://127.0.0.1:27017', {
     serverSelectionTimeoutMS: 8000,
   })
   await mongoClient.connect()
   log('MongoDB', 'Connected to Atlas cluster')
 
-  const db = mongoClient.db('shopping_chat')
+  const db = mongoClient.db(process.env.SHOPPING_MONGO_DB || 'shopping_chat')
 
   // ── conversations ──────────────────────────────────────────────────────────
   const conversations = db.collection('conversations')
@@ -474,10 +477,10 @@ async function setupRedis() {
 
   const redis = createClient({
     url:      process.env.REDIS_URL || 'redis://127.0.0.1:6379',
-    database: 1,  // index 1 = shopping (index 0 = default)
+    database: parseInt(process.env.SHOPPING_REDIS_DB || '1'),
   })
 
-  redis.on('error', (err) => { throw err })
+  redis.on('error', () => {})
 
   await redis.connect()
   log('Redis', 'Connected')
